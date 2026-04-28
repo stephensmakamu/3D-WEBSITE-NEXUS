@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEPHEN MAKAMU— Digital Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-purple: #b300ff;
+    --neon-pink: #ff006e;
+    --dark-bg: #020408;
+    --dark-surface: #080d14;
+    --dark-card: #0d1520;
+    --text-dim: #4a7080;
+    --text-mid: #8ab8c8;
+    --text-bright: #cce8f0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-bg);
+    color: var(--text-bright);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.05s;
+    box-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+  }
+
+  /* Canvas */
+  #three-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(2,4,8,0.95) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(0,245,255,0.08);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--neon-cyan); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    font-weight: 600;
+  }
+  .nav-links a:hover { color: var(--neon-cyan); }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan) !important;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.8rem !important;
+    letter-spacing: 0.2em;
+    transition: background 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    background: rgba(0,245,255,0.08) !important;
+    box-shadow: 0 0 20px rgba(0,245,255,0.2);
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 0 4rem;
+  }
+  .hero-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 40px; height: 1px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(3rem, 7vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+  .hero-title .accent { color: var(--neon-cyan); text-shadow: 0 0 30px rgba(0,245,255,0.5); }
+  .hero-title .accent2 { color: var(--neon-purple); text-shadow: 0 0 30px rgba(179,0,255,0.5); }
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    color: #fff;
+  }
+  .glitch-text::before {
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    transform: translate(-3px, 0);
+    color: var(--neon-cyan);
+    opacity: 0.5;
+  }
+  .glitch-text::after {
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    transform: translate(3px, 0);
+    color: var(--neon-purple);
+    opacity: 0.5;
+  }
+  @keyframes glitch1 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    92% { transform: translate(-4px, 1px); opacity: 0.6; }
+    94% { transform: translate(4px, -1px); opacity: 0.6; }
+    96% { transform: translate(-2px, 2px); opacity: 0.6; }
+  }
+  @keyframes glitch2 {
+    0%, 90%, 100% { transform: translate(0); opacity: 0; }
+    91% { transform: translate(4px, -1px); opacity: 0.5; }
+    93% { transform: translate(-4px, 1px); opacity: 0.5; }
+    95% { transform: translate(2px, -2px); opacity: 0.5; }
+  }
+  .hero-sub {
+    max-width: 540px;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .hero-buttons { display: flex; gap: 1.5rem; align-items: center; }
+  .btn-primary {
+    background: var(--neon-cyan);
+    color: var(--dark-bg);
+    padding: 0.9rem 2.2rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: box-shadow 0.2s, transform 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 30px rgba(0,245,255,0.5), 0 0 60px rgba(0,245,255,0.2);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-bright);
+    padding: 0.9rem 2.2rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    transition: border-color 0.2s, color 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: rgba(0,245,255,0.4); color: var(--neon-cyan); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 3rem; left: 4rem;
+    display: flex; align-items: center; gap: 1rem;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--text-dim);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--neon-cyan);
+    animation: scrollanim 2s infinite;
+  }
+  @keyframes scrollanim {
+    0% { left: -100%; } 100% { left: 100%; }
+  }
+
+  /* STATS */
+  #stats {
+    padding: 6rem 4rem;
+    background: linear-gradient(180deg, transparent, rgba(0,245,255,0.02), transparent);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    border: 1px solid rgba(0,245,255,0.1);
+    background: rgba(0,245,255,0.05);
+  }
+  .stat-item {
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--dark-bg);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .stat-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 0; height: 2px;
+    background: var(--neon-cyan);
+    transition: width 0.4s;
+    box-shadow: 0 0 10px var(--neon-cyan);
+  }
+  .stat-item:hover::before { width: 100%; }
+  .stat-item:hover { background: var(--dark-surface); }
+  .stat-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-number .unit { color: var(--neon-cyan); }
+  .stat-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* SERVICES */
+  #services {
+    padding: 8rem 4rem;
+  }
+  .section-header {
+    margin-bottom: 5rem;
+  }
+  .section-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .section-title .dim { color: var(--text-dim); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(0,245,255,0.06);
+  }
+  .service-card {
+    background: var(--dark-bg);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,255,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .service-card:hover { background: var(--dark-card); }
+  .service-card:hover::after { opacity: 1; }
+  .service-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--neon-cyan);
+    margin-bottom: 2rem;
+    opacity: 0.6;
+  }
+  .service-icon {
+    width: 48px; height: 48px;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .service-icon svg { width: 100%; height: 100%; }
+  .service-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .service-desc {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text-mid);
+    font-weight: 300;
+  }
+  .service-line {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 6px var(--neon-cyan);
+    transition: width 0.5s;
+  }
+  .service-card:hover .service-line { width: 100%; }
+
+  /* PROCESS */
+  #process {
+    padding: 8rem 4rem;
+    background: var(--dark-surface);
+    border-top: 1px solid rgba(0,245,255,0.06);
+    border-bottom: 1px solid rgba(0,245,255,0.06);
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 5rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 12.5%; right: 12.5%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    opacity: 0.3;
+  }
+  .process-step { text-align: center; padding: 0 2rem; }
+  .step-dot {
+    width: 56px; height: 56px;
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: var(--neon-cyan);
+    background: var(--dark-bg);
+    position: relative;
+    z-index: 1;
+  }
+  .step-dot.active {
+    background: var(--neon-cyan);
+    color: var(--dark-bg);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.4);
+    font-weight: 700;
+  }
+  .step-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .step-desc {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-mid);
+    font-weight: 300;
+  }
+
+  /* CTA */
+  #cta {
+    padding: 10rem 4rem;
+    text-align: center;
+    position: relative;
+  }
+  .cta-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(0,245,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .cta-title .line2 { color: var(--neon-cyan); text-shadow: 0 0 40px rgba(0,245,255,0.4); }
+  .cta-sub {
+    font-size: 1rem;
+    color: var(--text-mid);
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .cta-email {
+    display: flex;
+    gap: 0;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .cta-email input {
+    flex: 1;
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-right: none;
+    color: #fff;
+    padding: 1rem 1.5rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .cta-email input::placeholder { color: var(--text-dim); }
+  .cta-email input:focus { border-color: rgba(0,245,255,0.5); }
+  .cta-email button {
+    background: var(--neon-cyan);
+    color: var(--dark-bg);
+    border: none;
+    padding: 1rem 2rem;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .cta-email button:hover { box-shadow: 0 0 25px rgba(0,245,255,0.4); }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 4rem;
+    border-top: 1px solid rgba(0,245,255,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1rem;
+    color: #fff;
+    letter-spacing: 0.2em;
+  }
+  .footer-logo span { color: var(--neon-cyan); }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+  .footer-links {
+    display: flex; gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--neon-cyan); }
+
+  /* Scanlines overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,245,255,0.01) 2px,
+      rgba(0,245,255,0.01) 4px
+    );
+    pointer-events: none;
+    z-index: 500;
+  }
+
+  /* Fade in */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    #hero, #stats, #services, #process, #cta, footer { padding-left: 2rem; padding-right: 2rem; }
+    .stats-grid, .services-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-steps::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<canvas id="three-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">NEX<span>US</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#stats">Work</a></li>
+    <li><a href="#cta" class="nav-cta">Launch Project</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-tag">Next-Gen Digital Agency</p>
+  <h1 class="hero-title">
+    <span class="glitch-text" data-text="WE BUILD">WE BUILD</span><br>
+    <span class="accent">DIGITAL</span><br>
+    <span class="accent2">FUTURES</span>
+  </h1>
+  <p class="hero-sub">We craft immersive digital experiences that propel brands beyond the ordinary. Strategy, design, and technology — forged into one.</p>
+  <div class="hero-buttons">
+    <a href="#services" class="btn-primary">Explore Services</a>
+    <a href="#cta" class="btn-ghost">Start a Project</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid fade-up">
+    <div class="stat-item">
+      <div class="stat-number">240<span class="unit">+</span></div>
+      <div class="stat-label">Projects Launched</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">98<span class="unit">%</span></div>
+      <div class="stat-label">Client Retention</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">12<span class="unit">+</span></div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">45<span class="unit">+</span></div>
+      <div class="stat-label">Global Awards</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header fade-up">
+    <p class="section-tag">What We Do</p>
+    <h2 class="section-title">Our <span class="dim">Core</span><br>Capabilities</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card fade-up">
+      <p class="service-num">01 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="40" height="28" rx="2" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="4" y1="36" x2="44" y2="36" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="18" y1="36" x2="18" y2="44" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="30" y1="36" x2="30" y2="44" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="12" y1="44" x2="36" y2="44" stroke="#00f5ff" stroke-width="1.5"/>
+          <path d="M16 18 L20 14 L24 20 L28 12 L32 18" stroke="#00f5ff" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Brand Strategy</h3>
+      <p class="service-desc">We architect brand identities that resonate across digital and physical spaces — from positioning to visual language.</p>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card fade-up">
+      <p class="service-num">02 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="18" stroke="#b300ff" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="8" stroke="#b300ff" stroke-width="1.5"/>
+          <line x1="24" y1="6" x2="24" y2="16" stroke="#b300ff" stroke-width="1.5"/>
+          <line x1="24" y1="32" x2="24" y2="42" stroke="#b300ff" stroke-width="1.5"/>
+          <line x1="6" y1="24" x2="16" y2="24" stroke="#b300ff" stroke-width="1.5"/>
+          <line x1="32" y1="24" x2="42" y2="24" stroke="#b300ff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h3 class="service-name">UX / UI Design</h3>
+      <p class="service-desc">Human-centered design that balances aesthetic beauty with flawless function — interfaces users love to use.</p>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card fade-up">
+      <p class="service-num">03 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polyline points="8,32 16,20 22,26 30,14 40,22" stroke="#ff006e" stroke-width="1.5" fill="none"/>
+          <circle cx="8" cy="32" r="2" fill="#ff006e"/>
+          <circle cx="40" cy="22" r="2" fill="#ff006e"/>
+          <rect x="4" y="36" width="40" height="1.5" fill="#ff006e" opacity="0.3"/>
+          <line x1="4" y1="8" x2="4" y2="40" stroke="#ff006e" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Growth Marketing</h3>
+      <p class="service-desc">Data-driven campaigns that accelerate growth — paid media, SEO, content, and conversion optimisation.</p>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card fade-up">
+      <p class="service-num">04 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="12" width="32" height="24" rx="2" stroke="#00f5ff" stroke-width="1.5"/>
+          <path d="M18 22 L22 26 L30 18" stroke="#00f5ff" stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="20" x2="40" y2="20" stroke="#00f5ff" stroke-width="1" opacity="0.3"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Web Development</h3>
+      <p class="service-desc">Cutting-edge web applications built for performance, scalability, and seamless cross-platform delivery.</p>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card fade-up">
+      <p class="service-num">05 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="6" width="20" height="36" rx="3" stroke="#b300ff" stroke-width="1.5"/>
+          <line x1="14" y1="14" x2="34" y2="14" stroke="#b300ff" stroke-width="1"/>
+          <line x1="14" y1="34" x2="34" y2="34" stroke="#b300ff" stroke-width="1"/>
+          <circle cx="24" cy="39" r="2" stroke="#b300ff" stroke-width="1.2"/>
+          <rect x="20" y="9" width="8" height="1.5" rx="0.75" fill="#b300ff" opacity="0.5"/>
+        </svg>
+      </div>
+      <h3 class="service-name">Mobile Apps</h3>
+      <p class="service-desc">iOS & Android experiences engineered to delight — from MVP to enterprise-scale product ecosystems.</p>
+      <div class="service-line"></div>
+    </div>
+    <div class="service-card fade-up">
+      <p class="service-num">06 — SERVICE</p>
+      <div class="service-icon">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="24,4 44,16 44,32 24,44 4,32 4,16" stroke="#ff006e" stroke-width="1.5" fill="none"/>
+          <polygon points="24,12 36,20 36,28 24,36 12,28 12,20" stroke="#ff006e" stroke-width="1" fill="none" opacity="0.4"/>
+          <circle cx="24" cy="24" r="4" fill="#ff006e" opacity="0.6"/>
+        </svg>
+      </div>
+      <h3 class="service-name">AI Integration</h3>
+      <p class="service-desc">Future-proof your products with intelligent automation, machine learning, and AI-powered experiences.</p>
+      <div class="service-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header fade-up">
+    <p class="section-tag">How We Work</p>
+    <h2 class="section-title">The <span class="dim">NEXUS</span><br>Process</h2>
+  </div>
+  <div class="process-steps">
+    <div class="process-step fade-up">
+      <div class="step-dot active">01</div>
+      <h4 class="step-title">Discover</h4>
+      <p class="step-desc">Deep-dive into your business, audience, and competitive landscape.</p>
+    </div>
+    <div class="process-step fade-up">
+      <div class="step-dot">02</div>
+      <h4 class="step-title">Strategise</h4>
+      <p class="step-desc">Define the roadmap, objectives, and creative direction that drives results.</p>
+    </div>
+    <div class="process-step fade-up">
+      <div class="step-dot">03</div>
+      <h4 class="step-title">Build</h4>
+      <p class="step-desc">Craft, iterate, and engineer with precision — always aligned to the brief.</p>
+    </div>
+    <div class="process-step fade-up">
+      <div class="step-dot">04</div>
+      <h4 class="step-title">Launch & Scale</h4>
+      <p class="step-desc">Deploy, measure, and continuously optimise for long-term growth.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <h2 class="cta-title fade-up">
+    Ready To Build<br>
+    <span class="line2">Something Extraordinary?</span>
+  </h2>
+  <p class="cta-sub fade-up">Drop us your email and a NEXUS strategist will reach out within 24 hours.</p>
+  <div class="cta-email fade-up">
+    <input type="email" placeholder="your@email.com" />
+    <button>Initiate</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>US</span></div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <p class="footer-copy">&copy; 2026 NEXUS Agency. All rights reserved.</p>
+</footer>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  }, 60);
+});
+document.querySelectorAll('a, button, .service-card, .stat-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.transform = 'translate(-50%,-50%) scale(1.8)';
+    cursorRing.style.borderColor = 'rgba(0,245,255,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursorRing.style.borderColor = 'rgba(0,245,255,0.4)';
+  });
+});
+
+// Three.js Scene
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+
+// Particles
+const particleCount = 1800;
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+const sizes = new Float32Array(particleCount);
+
+const cyanColor = new THREE.Color(0x00f5ff);
+const purpleColor = new THREE.Color(0xb300ff);
+const pinkColor = new THREE.Color(0xff006e);
+
+for (let i = 0; i < particleCount; i++) {
+  positions[i * 3] = (Math.random() - 0.5) * 120;
+  positions[i * 3 + 1] = (Math.random() - 0.5) * 80;
+  positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+
+  const r = Math.random();
+  let c = r < 0.5 ? cyanColor : r < 0.8 ? purpleColor : pinkColor;
+  colors[i * 3] = c.r;
+  colors[i * 3 + 1] = c.g;
+  colors[i * 3 + 2] = c.b;
+  sizes[i] = Math.random() * 2 + 0.5;
+}
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const mat = new THREE.PointsMaterial({
+  size: 0.15,
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.7,
+  sizeAttenuation: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+const particles = new THREE.Points(geo, mat);
+scene.add(particles);
+
+// Grid lines (horizontal plane)
+const gridGeo = new THREE.BufferGeometry();
+const gridVerts = [];
+const gridCount = 20;
+const gridSize = 80;
+for (let i = -gridCount; i <= gridCount; i++) {
+  const t = (i / gridCount) * gridSize;
+  gridVerts.push(-gridSize, -18, t, gridSize, -18, t);
+  gridVerts.push(t, -18, -gridSize, t, -18, gridSize);
+}
+gridGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(gridVerts), 3));
+const gridMat = new THREE.LineBasicMaterial({
+  color: 0x00f5ff,
+  transparent: true,
+  opacity: 0.04,
+  blending: THREE.AdditiveBlending
+});
+const grid = new THREE.LineSegments(gridGeo, gridMat);
+scene.add(grid);
+
+// Floating wireframe torus
+const torusGeo = new THREE.TorusGeometry(8, 0.8, 8, 40);
+const torusMat = new THREE.MeshBasicMaterial({
+  color: 0x00f5ff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.06
+});
+const torus = new THREE.Mesh(torusGeo, torusMat);
+torus.position.set(25, 5, -20);
+scene.add(torus);
+
+// Floating icosahedron
+const icoGeo = new THREE.IcosahedronGeometry(4, 0);
+const icoMat = new THREE.MeshBasicMaterial({
+  color: 0xb300ff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0.07
+});
+const ico = new THREE.Mesh(icoGeo, icoMat);
+ico.position.set(-28, 8, -15);
+scene.add(ico);
+
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  particles.rotation.y = t * 0.015;
+  particles.rotation.x = Math.sin(t * 0.01) * 0.05;
+
+  camera.position.x += (mouseX * 4 - camera.position.x) * 0.03;
+  camera.position.y += (-mouseY * 2 - camera.position.y) * 0.03;
+  camera.lookAt(scene.position);
+
+  torus.rotation.x = t * 0.2;
+  torus.rotation.y = t * 0.15;
+  torus.position.y = 5 + Math.sin(t * 0.4) * 2;
+
+  ico.rotation.x = t * 0.15;
+  ico.rotation.z = t * 0.1;
+  ico.position.y = 8 + Math.cos(t * 0.5) * 2;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.fade-up').forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 0.1 + 's';
+  observer.observe(el);
+});
+
+// Counter animation
+function animateCounter(el, target, suffix = '') {
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.innerHTML = Math.round(current) + '<span class="unit">' + suffix + '</span>';
+    if (current >= target) clearInterval(timer);
+  }, 20);
+}
+
+const statsObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const nums = e.target.querySelectorAll('.stat-number');
+      nums[0] && animateCounter(nums[0], 240, '+');
+      nums[1] && animateCounter(nums[1], 98, '%');
+      nums[2] && animateCounter(nums[2], 12, '+');
+      nums[3] && animateCounter(nums[3], 45, '+');
+      statsObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const statsGrid = document.querySelector('.stats-grid');
+if (statsGrid) statsObserver.observe(statsGrid);
+</script>
+</body>
+</html>
